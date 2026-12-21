@@ -10,7 +10,7 @@ const AUTH = (() => {
   const session = async () => { const me = await get(); if (!me) return null; const e = (await accounts()).users[me.id]; if (!e) return null; try { return await open(me.kek, me.id, e); } catch (x) { return null; } };
   const show = async page => { let s = await session(), t; if (!s) return false; const file = async () => { const b = new Uint8Array(await (await fetch('data/' + page + '.bin', { cache: 'no-cache' })).arrayBuffer()); return JSON.parse(new TextDecoder().decode(await dec(s.key, b.slice(0, 12), b.slice(12), 'file:' + page))); };
     try { t = await file(); } catch (e) { s = await session(); if (!s) return false; t = await file(); }
-    window.KNAME = s.name; window.KUSER = s.user; window.KINV = t.inv; window.KSHOW = t.show; window.KIMG = t.img; document.open(); document.write(t.html); document.close(); return true; };
+    window.KNAME = s.name; window.KUSER = s.user; window.KINV = t.inv; window.KSHOW = t.show; window.KSEED = t.seed; window.KFEAT = t.feat; window.KIMG = t.img; document.open(); document.write(t.html); document.close(); return true; };
   const get = () => run('readonly', s => s.get('me'));
   return { accounts, session, show, hash, derive, dec, open, get, set: v => run('readwrite', s => s.put(v, 'me')), del: () => run('readwrite', s => s.delete('me')) };
 })();
