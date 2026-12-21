@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src blob:; base-uri 'none'; form-action 'self'">
+<title>Karsten Studios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,700..900&family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;font:17px/1.5 "Hanken Grotesk",Segoe UI,Arial,sans-serif;color:#fff;background:#5c0d1e radial-gradient(ellipse closest-side at 69% 54%,#97324a,#5c0d1e);display:grid;align-items:center;overflow-x:hidden;position:relative}
+main{position:relative;z-index:1;width:min(430px,100%);margin-left:max(5vw,0px);padding:32px 20px;transition:opacity .4s}
+h1{font:800 clamp(52px,7.4vw,116px)/.9 Archivo,"Hanken Grotesk",Arial,sans-serif;font-stretch:120%;letter-spacing:-.04em;margin:0 0 36px}
+#art{transition:scale .5s ease-in,opacity .4s}body.open main,body.open #art{opacity:0;pointer-events:none}body.open #art{scale:1.12}
+form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}
+input{font:400 18px "Hanken Grotesk",Arial,sans-serif;min-height:58px;width:100%;border:0;border-radius:12px;padding:0 18px;color:#1d050b;background:#fff}
+.pw{position:relative}.pw input{padding-right:88px}.pw button{position:absolute;right:7px;top:7px;min-height:44px;background:none;color:#16181d;font-size:16px;padding:0 14px}
+button{font:700 19px "Hanken Grotesk",Arial,sans-serif;min-height:60px;border:0;border-radius:12px;background:#f3c9cf;color:#3d0813;cursor:pointer}button:disabled{opacity:.7}.lang{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:22px}.lang button{background:none;color:#fff;font-size:16px;font-weight:400;min-height:44px;padding:0;border-bottom:2px solid transparent;border-radius:0}.lang button[aria-pressed=true]{font-weight:700;border-color:#f3c9cf}.lang button:hover{border-color:#fff}form>button{margin-top:6px}form>button:hover{background:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}a{color:inherit}
+p{margin:0}#err{background:#fff;color:#8a1024;font-weight:600;border-radius:12px;padding:12px 16px}#err:empty{display:none}.help{margin-top:18px}
+#art{position:absolute;right:-8vw;top:50%;width:min(70vw,1240px);translate:0 -50%;filter:drop-shadow(0 40px 34px rgba(30,2,8,.5))}
+@media(prefers-reduced-motion:no-preference){#art{animation:sway 9s ease-in-out infinite alternate}@keyframes sway{from{transform:translateY(8px) scale(.985)}to{transform:translateY(-10px) scale(1.02)}}}
+body.wait{visibility:hidden}
+@media(max-width:900px){body{align-items:start;background-image:radial-gradient(ellipse closest-side at 50% 20%,#97324a,#5c0d1e);background-size:100% 700px;background-repeat:no-repeat}#art{position:static;translate:none;width:100%;height:min(30dvh,300px);object-fit:contain;margin:14px 0 0;order:-1}main{margin:0 auto;padding-top:0}h1{font-size:clamp(40px,11vw,60px);margin-bottom:20px}form{gap:12px}.help{margin-top:12px}.lang{margin-top:12px}}
+</style>
+</head>
+<body class="wait">
+<main><h1>Karsten<br>Studios</h1><div id="box">
+  <form id="f"><label>User name<input id="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label for="p">Password<span class="pw"><input id="p" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" id="see" aria-pressed="false">Show</button></span></label>
+    <button id="go">Log in</button><p id="err" role="alert"></p></form>
+  <p class="help">No password, or forgot it? Ask the person who manages the team.</p><p class="help" id="own" hidden>First time on this PC? <a href="http://localhost:8793">Open the Team page</a> and add yourself.</p></div></main>
+<img id="art" src="store.webp" alt="">
+<script src="lang.js"></script><script src="auth.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), fail = t => { $('err').textContent = t; $('go').disabled = false; $('go').textContent = 'Log in'; };
+document.getElementById('box').append(LANG.row()); $('own').hidden = location.hostname !== 'localhost'; $('see').onclick = () => { const s = $('p').type === 'password'; $('p').type = s ? 'text' : 'password'; $('see').textContent = s ? 'Hide' : 'Show'; $('see').setAttribute('aria-pressed', s); };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ready = () => { document.body.classList.remove('wait'); }, able = window.isSecureContext && 'indexedDB' in window;
+if (!able) { fail('This browser cannot open the studio. Use a current Chrome, Edge, Firefox or Safari.'); ready(); }
+else (async () => { const had = await AUTH.get(); if (had) { if (await AUTH.show('home')) return; await AUTH.del(); fail('Your password has changed or your access was removed. Log in again.'); } ready(); })().catch(() => { fail('No connection. Check the internet and reload.'); ready(); });
+$('f').onsubmit = async ev => { ev.preventDefault(); if (!able) return; $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Checking…';
+  let a; try { a = await AUTH.accounts(); } catch (e) { return fail('No connection. Check the internet and try again.'); }
+  const id = await AUTH.hash('user:' + $('u').value.trim().toLowerCase()), e = a.users[id], pw = $('p').value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  try { const kek = await AUTH.derive(pw, e ? e.salt : 'AAAAAAAAAAAAAAAAAAAAAA==', a.rounds); if (!e) throw 0; await AUTH.open(kek, id, e); await AUTH.set({ id, kek }); }
+  catch (x) { return fail('That user name and password do not match.'); }
+  document.body.classList.add('open'); await new Promise(r => setTimeout(r, calm ? 0 : 450));
+  try { if (!await AUTH.show('home')) throw 0; } catch (x) { document.body.classList.remove('open'); fail('The studio could not open. Reload the page and try again.'); } };
+}
+</script>
+</body>
+</html>
